@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <title>VoltEdge Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e8dbcc;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .cards {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            min-width: 120px;
+        }
+        .card h2 {
+            font-size: 36px;
+            margin: 0;
+        }
+        .card p {
+            margin: 5px 0 0;
+            color: #777;
+        }
+        .available { color: #27ae60; }
+        .occupied { color: #f39c12; }
+        .faulted { color: #e74c3c; }
+        .faults { color: #c0392b; }
+        .charts {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .chart-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+        .last-updated {
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1> VoltEdge Dashboard</h1>
+
+    <div class="cards">
+        <div class="card">
+            <h2 id="total">-</h2>
+            <p>Ladere i alt</p>
+        </div>
+        <div class="card">
+            <h2 class="available" id="available">-</h2>
+            <p>Tilgængelige</p>
+        </div>
+        <div class="card">
+            <h2 class="occupied" id="occupied">-</h2>
+            <p>I brug</p>
+        </div>
+        <div class="card">
+            <h2 class="faulted" id="faulted">-</h2>
+            <p>Fejl</p>
+        </div>
+        <div class="card">
+            <h2 class="faults" id="active_faults">-</h2>
+            <p>Aktive fejl</p>
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="chart-box">
+            <canvas id="statusChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <canvas id="tempChart"></canvas>
+        </div>
+    </div>
+
+    <p class="last-updated" id="updated"></p>
+
+    <script>
+        async function loadData() {
+            try {
+                // Hent dashboard data
+                const dashRes = await fetch('http://localhost:8000/dashboard');
+                const dash = await dashRes.json();
+
+                document.getElementById('total').textContent = dash.total_chargers;
+                document.getElementById('available').textContent = dash.available;
+                document.getElementById('occupied').textContent = dash.occupied;
+                document.getElementById('faulted').textContent = dash.faulted;
+                document.getElementById('active_faults').textContent = dash.active_faults;
+
+                // Statusgraf
+                new Chart(document.getElementById('statusChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Tilgængelig', 'I brug', 'Fejl'],
+                        datasets: [{
+                            data: [dash.available, dash.occupied, dash.faulted],
+                            backgroundColor: ['#27ae60', '#f39c12', '#e74c3c']
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Laderstatus'
+                            }
+                        }
+                    }
+                });
+
+                // Temperaturdata fra telemetri
+                const temps = dash.recent_telemetry
+                    .filter(t => t.temperature)
+                    .slice(0, 10)
+                    .map(t => t.temperature);
+
+                const labels = temps.map((_, i) => `Måling ${i + 1}`);
+
+                new Chart(document.getElementById('tempChart'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Temperatur (°C)',
+                            data: temps,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Temperaturovervågning'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false
+                            }
+                        }
+                    }
+                });
+
+                document.getElementById('updated').textContent = 
+                    'Sidst opdateret: ' + new Date().toLocaleTimeString('da-DK');
+
+            } catch(e) {
+                console.error('Fejl:', e);
+            }
+        }
+
+        loadData();
+        // Opdater hvert 30 sekund
+        setInterval(loadData, 30000);
+    </script>
+</body>
+</html>

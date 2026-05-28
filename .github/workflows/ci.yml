@@ -1,0 +1,27 @@
+name: VoltEdge CI
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Hent kode
+        uses: actions/checkout@v3
+
+      - name: Opsæt Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Installer pakker
+        run: pip install -r requirements.txt
+
+      - name: Tjek at API kan importeres
+        run: python3 -c "import main; print('API OK')"
+
+      - name: Byg Docker image
+        run: docker build -t voltedge-mvp .

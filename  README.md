@@ -1,45 +1,40 @@
-# VoltEdge MVP — Smart EV Charging Infrastructure
+# VoltEdge MVP — Smart EV Charging Infrastruktur
 
-## Overview
-This repository contains the MVP implementation for VoltEdge Mobility A/S — 
-a data-driven monitoring solution for EV charging infrastructure built with 
-Domain Driven Design principles and DevSecOps practices.
+## Beskrivelse
+Et datadrevet overvågningssystem til VoltEdge Mobility A/S der overvåger ladestandere i realtid og registrerer fejl automatisk. Bygget med Domain Driven Design principper og DevSecOps praksis.
 
-## Problem Statement
-VoltEdge faces challenges with heterogeneous charger hardware, fragmented data, 
-and limited real-time visibility across their charging network. This MVP 
-demonstrates a microservice-based architecture addressing these challenges 
-through telemetry collection, real-time monitoring, and automated fault detection.
+## Problemformulering
+Hvordan kan VoltEdge Mobility A/S bruge data fra deres ladestandere til at opdage fejl hurtigere og forbedre driften af deres ladeinfrastruktur gennem en moderne og skalerbar systemarkitektur?
 
-## Architecture
-The solution follows Domain Driven Design with three core bounded contexts:
-- **Charging Operations** — real-time charger monitoring
-- **Device Management** — telemetry collection and processing  
-- **Operations & Maintenance** — fault detection and registration
+## Arkitektur
+Løsningen følger Domain Driven Design med tre centrale bounded contexts:
+- **Charging Operations** — realtidsovervågning af ladere
+- **Device Management** — telemetriindsamling og behandling
+- **Operations & Maintenance** — fejldetektering og registrering
 
-## Tech Stack
-| Component | Technology |
-|-----------|------------|
+## Teknisk stack
+| Komponent | Teknologi |
+|-----------|-----------|
 | API | Python / FastAPI |
 | Database | PostgreSQL (Supabase) |
 | Container | Docker |
 | CI/CD | GitHub Actions |
 | Dashboard | HTML / Chart.js |
-| Cloud | Azure (target environment) |
+| Cloud | Azure (målmiljø) |
 
 ## API Endpoints
-| Method | Endpoint | Description |
+| Metode | Endpoint | Beskrivelse |
 |--------|----------|-------------|
-| GET | /chargers | Get all chargers and status |
-| GET | /telemetry | Get latest telemetry readings |
-| POST | /telemetry | Submit telemetry from charger |
-| GET | /faults | Get all fault events |
-| POST | /faults | Register new fault |
-| GET | /dashboard | Get dashboard statistics |
+| GET | /chargers | Hent alle ladere og status |
+| GET | /telemetry | Hent seneste telemetrimålinger |
+| POST | /telemetry | Send telemetridata fra lader |
+| GET | /faults | Hent alle fejlhændelser |
+| POST | /faults | Registrer ny fejl |
+| GET | /dashboard | Hent dashboard statistik |
 
-## Getting Started
+## Sådan kører du projektet
 
-### Prerequisites
+### Krav
 - Python 3.11+
 - Docker
 
@@ -48,38 +43,37 @@ The solution follows Domain Driven Design with three core bounded contexts:
 pip install -r requirements.txt
 ```
 
-### Run locally
+### Kør lokalt
 ```bash
 uvicorn main:app --reload
 ```
 
-API available at: `http://localhost:8000`
+API tilgængelig på: `http://localhost:8000`
 
-### Run with Docker
+### Kør med Docker
 ```bash
 docker build -t voltedge-mvp .
 docker run -p 8000:8000 voltedge-mvp
 ```
 
 ## CI/CD Pipeline
-The GitHub Actions pipeline automatically runs on every push to main:
-1. Code checkout
-2. Python environment setup
-3. Dependency installation
-4. API structure validation
-5. Docker image build
+GitHub Actions pipelinen kører automatisk ved hvert push til main:
+1. Hent kode
+2. Opsæt Python miljø
+3. Installer pakker
+4. Valider API struktur
+5. Byg Docker image
 
-## Project Structure
+## Projektstruktur
 voltedge-mvp/
-├── main.py              # FastAPI application and endpoints
-├── database.py          # Supabase connection handler
-├── dashboard.html       # Real-time BI dashboard
-├── Dockerfile           # Container configuration
-├── requirements.txt     # Python dependencies
+├── main.py              # FastAPI applikation og endpoints
+├── database.py          # Supabase forbindelseshåndtering
+├── dashboard.html       # Realtids BI dashboard
+├── Dockerfile           # Container konfiguration
+├── requirements.txt     # Python pakker
 └── .github/
 └── workflows/
-└── ci.yml       # CI/CD pipeline configuration
-
-## Related Report
-This MVP is developed as part of the 6.2 semester exam at 
+└── ci.yml       # CI/CD pipeline konfiguration
+## Tilknyttet rapport
+Dette MVP er udviklet som del af 6.2 semestereksamen på
 Erhvervsakademi København — Design og implementering af digitale løsninger.
